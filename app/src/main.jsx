@@ -290,4 +290,14 @@ function App() {
   );
 }
 
+// GitHub Pages lets a phone keep the old page for a while; a new ?v= address skips that copy.
+// Offline, from a file, or with no version.txt, this does nothing.
+fetch(`version.txt?${Date.now()}`, { cache: 'no-store' })
+  .then((r) => (r.ok ? r.text() : ''))
+  .then((text) => {
+    const v = text.trim();
+    if (/^\d+$/.test(v) && v !== __BUILD__ && !location.search.includes(v)) location.replace(`?v=${v}`);
+  })
+  .catch(() => {});
+
 createRoot(document.getElementById('root')).render(<App />);
