@@ -1,0 +1,76 @@
+:root{--wine:#520504;--wine-deep:#370203;--ivory:#fdf3dc;--ink:#3a1a12;--muted:#765645;--gold:#d9a93f;--gold-light:#f6dc97;--gold-ink:#855500;--line:#e3cc97;--card:#fffaee;--good:#1d6b45;--bad:#a3172b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#1c0101;color:var(--ink);font:16px/1.55 'Be Vietnam Pro',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.app{position:relative;max-width:480px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--wine);overflow:hidden}
+header{flex:none;height:calc(min(41.8vw,201px) + env(safe-area-inset-top));background:linear-gradient(transparent 60%,var(--wine)) top/100% min(41.8vw,201px) no-repeat,url(./art/lilies.jpg) top center/100% auto no-repeat var(--wine);transition:height .5s cubic-bezier(.2,.8,.2,1)}
+.quiz header,.cloze header{height:calc(min(22vw,100px) + env(safe-area-inset-top))}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+/* border-image keeps the parchment's gold frame still while the text scrolls inside it */
+.scroll{flex:1;min-height:0;margin:0 8px;overflow-y:auto;overflow-x:hidden;padding:0 4px 6px;scrollbar-width:none;border:24px solid transparent;border-image:url(./art/paper.jpg) 70 fill / 24px}
+h1,h2{font-family:'Lora',Georgia,serif;font-weight:600;margin:0 0 10px;text-wrap:balance;text-align:center;color:#7c0f16}
+h1{font-size:27px;line-height:1.3}
+h2{font-size:20px;line-height:1.45}
+p{margin:0 0 10px;color:var(--muted)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:48px}
+button:disabled{cursor:default}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.ghost{color:var(--gold-ink);font-weight:600;padding:0 6px}
+.between,.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.between p{margin:0}
+.top{flex:none;padding:0 18px;color:var(--ivory)}
+.top .ghost,.dock .ghost{color:var(--gold-light)}
+.item{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:12px 14px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.item small{display:block;font-size:13px;color:var(--muted)}
+.item i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#f3e2bb;font-style:normal;font-weight:600}
+.check i::after{content:'';width:6px;height:12px;border:solid transparent;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.check[aria-pressed=true]{border-color:var(--gold)}
+.check[aria-pressed=true] i{background:#7c0f16}
+.check[aria-pressed=true] i::after{border-color:var(--gold-light)}
+.review{border:2px solid #7c0f16}
+.answer:disabled{color:var(--ink)}
+.answer.right{background:#dff0df;border-color:var(--good)}
+.answer.right i{background:var(--good);color:#fff}
+.answer.wrong{background:#fbe0e0;border-color:var(--bad)}
+.answer.wrong i{background:var(--bad);color:#fff}
+.answer.dim{opacity:.6}
+.levels{display:flex;background:#f3e2bb;border-radius:999px;padding:4px}
+.levels button,nav button{flex:1;position:relative}
+.levels button[aria-pressed=true]{color:var(--gold-light);font-weight:600}
+.levels b{position:absolute;inset:0;border-radius:999px;background:#7c0f16}
+.levels span,nav span{position:relative}
+nav{flex:none;display:flex;gap:8px;padding:8px 18px calc(8px + env(safe-area-inset-bottom));background:var(--wine-deep)}
+nav button{color:var(--ivory);font-family:'Lora',Georgia,serif;font-size:17px}
+nav b{position:absolute;inset:0;border-radius:999px;background:#7c0f16;border:1px solid var(--gold)}
+nav button[aria-current]{color:var(--gold-light);font-weight:600}
+.dock{flex:none;padding:8px 18px;display:grid;gap:8px}
+.dock p{margin:0;text-align:center;color:var(--ivory)}
+.cloze .dock,.quiz .dock,main>.dock:last-child{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.grid{grid-template-columns:1fr 1fr}
+.grid p,.full{grid-column:1/-1}
+.primary{width:100%;min-height:54px;border-radius:999px;background:linear-gradient(#fbe7ad,#e2b24a);color:#5a0d12;font-family:'Lora',Georgia,serif;font-size:18px;font-weight:600;border:2px solid #fff0c2;outline:1px solid var(--gold);outline-offset:2px}
+.primary:disabled{opacity:.55}
+.word{min-height:52px;border-radius:14px;background:var(--card);border:1px solid var(--gold);font-size:18px}
+.word.wrong{background:#fbe0e0;border-color:var(--bad);color:var(--bad)}
+.prayer{font:600 19px/2.1 'Lora',Georgia,serif}
+.prayer p{color:var(--ink);margin:0 0 10px}
+.prayer .sub{color:#7c0f16;text-align:center}
+.prayer em{display:inline-block;font-style:normal;color:#b0141f}
+.blank{display:inline-block;min-width:3em;margin:0 1px;border-radius:8px;background:#f0ddb0;color:var(--muted);text-align:center;font:400 14px/28px 'Be Vietnam Pro',sans-serif}
+.blank.now{background:#7c0f16;color:var(--gold-light);font-weight:600;animation:beat 1.4s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.14)}}
+.center{display:flex;flex-direction:column;justify-content:center;text-align:center}
+
+/* cover: the artwork is 864x1536; overlays are placed as shares of it */
+.cover{position:absolute;inset:0;z-index:5;overflow:hidden;container-type:size;background:var(--wine)}
+.art{position:absolute;left:50%;top:50%;width:max(100cqw,56.25cqh);aspect-ratio:864/1536;translate:-50% -50%;background:url(./art/cover.jpg) center/cover}
+.cover h1{position:absolute;left:0;right:0;top:10%;margin:0;font:400 min(17cqw,68px)/1.2 'Great Vibes',cursive;color:var(--gold-light);text-shadow:0 2px 10px #2a0000}
+.cover .sub{position:absolute;left:0;right:0;top:20.5%;margin:0;text-align:center;font:600 16px 'Lora',Georgia,serif;color:var(--ivory)}
+.cover .primary{position:absolute;left:50%;bottom:21%;width:min(230px,62cqw);translate:-50% 0}
+.seal{position:absolute;left:50%;top:49.6%;width:17%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:2px solid var(--gold-light);animation:ring 2.2s ease-out infinite}
+@keyframes ring{from{scale:.8;opacity:.9}to{scale:1.8;opacity:0}}
+.petals{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+.petals i{position:absolute;top:-20px;width:11px;height:15px;border-radius:80% 0 80% 0;background:#f4cf76;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(50px,105dvh) rotate(520deg)}}
+
+@media (min-width:520px){.app{height:min(900px,calc(100dvh - 32px));margin-top:16px;border-radius:32px}header{height:201px}.quiz header,.cloze header{height:100px}.petals i{animation-duration:9s!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.petals{display:none}}
