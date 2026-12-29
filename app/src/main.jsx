@@ -14,14 +14,14 @@ const KEY = 'giaoly-cau-hay-sai';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 
 const allWords = vocab(DATA.prayers.flatMap((p) => p.lines));
-const rise = { hidden: { opacity: 0, y: 18 }, shown: { opacity: 1, y: 0 } };
-const stagger = { shown: { transition: { staggerChildren: 0.04 } } };
+const rise = { hidden: { opacity: 0 }, shown: { opacity: 1, transition: { duration: 0.2 } } };
+const stagger = {};
 const press = { whileTap: { scale: 0.97 } };
 
 function Petals() {
   return (
     <div className="petals" aria-hidden="true">
-      {Array.from({ length: 14 }, (_, i) => (
+      {Array.from({ length: 6 }, (_, i) => (
         <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDuration: `${7 + (i % 5)}s`, animationDelay: `${-i * 0.9}s`, scale: String(0.6 + (i % 3) * 0.25) }} />
       ))}
     </div>
@@ -30,10 +30,10 @@ function Petals() {
 
 function Cover({ onOpen }) {
   return (
-    <motion.div className="cover" exit={{ opacity: 0, scale: 1.7 }} transition={{ duration: 0.8, ease: [0.6, 0, 0.3, 1] }}>
-      <motion.div className="art" initial={{ scale: 1.12 }} animate={{ scale: 1 }} transition={{ duration: 1.6, ease: 'easeOut' }}>
+    <motion.div className="cover" exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+      <div className="art">
         <span className="seal" aria-hidden="true" />
-      </motion.div>
+      </div>
       <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>Sách Giáo Lý</motion.h1>
       <motion.p className="sub" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}>Học thuộc 14 bài và các kinh</motion.p>
       <motion.button {...press} className="primary" onClick={onOpen} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }}>Mở sách</motion.button>
@@ -277,14 +277,14 @@ function App() {
     <MotionConfig reducedMotion="user">
       <div className={`app ${view.name}${share === 1 && view.name !== 'home' ? ' won' : ''}`}>
         <header />
-        <motion.main inert={!opened} key={view.round} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+        <motion.main inert={!opened} key={view.round} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
           {view.name === 'home' && <Home {...{ tab, setTab, picked, setPicked, level, setLevel }} weak={weak} forget={() => setWeak({})} startQuiz={(review) => go('quiz', null, review)} startCloze={(p) => go('cloze', p)} />}
           {view.name === 'quiz' && <Quiz lessons={picked} review={view.review} weak={weak} mark={(n, ok) => setWeak((w) => remember(w, n, ok))} onExit={home} report={report}
             again={() => (view.review && !Object.keys(weak).length ? home() : go('quiz', null, view.review))} />}
           {view.name === 'cloze' && <Cloze prayer={view.prayer} level={level} onExit={home} again={() => go('cloze', view.prayer)} report={report} />}
         </motion.main>
         <AnimatePresence>{!opened && <Cover key="cover" onOpen={() => setOpened(true)} />}</AnimatePresence>
-        {(!opened || (share === 1 && view.name !== 'home')) && <Petals />}
+        {share === 1 && view.name !== 'home' && <Petals />}
       </div>
     </MotionConfig>
   );
