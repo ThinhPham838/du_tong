@@ -1,23 +1,23 @@
 :root{--wine:#520504;--wine-deep:#370203;--ivory:#fdf3dc;--ink:#3a1a12;--muted:#765645;--gold:#d9a93f;--gold-light:#f6dc97;--gold-ink:#855500;--line:#e3cc97;--card:#fffaee;--good:#1d6b45;--bad:#a3172b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#1c0101;color:var(--ink);font:16px/1.55 'Be Vietnam Pro',system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.app{position:relative;max-width:480px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--wine);overflow:hidden}
-header{flex:none;height:calc(min(41.8vw,201px) + env(safe-area-inset-top));background:linear-gradient(transparent 60%,var(--wine)) top/100% min(41.8vw,201px) no-repeat,url(./art/lilies.jpg) top center/100% auto no-repeat var(--wine);}
-.quiz header,.cloze header{height:calc(min(22vw,100px) + env(safe-area-inset-top))}
-main{flex:1;min-height:0;display:flex;flex-direction:column}
-.scroll{flex:1;min-height:0;margin:0 8px;overflow-y:auto;overflow-x:hidden;padding:18px 14px;scrollbar-width:none;background:var(--ivory);border:3px solid var(--gold);border-radius:14px;box-shadow:inset 0 0 0 3px var(--ivory),inset 0 0 0 4px var(--gold)}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;overscroll-behavior:none;background:#1c0101;color:var(--ink);font:16px/1.55 'Be Vietnam Pro',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.app{position:relative;max-width:480px;margin:0 auto;height:100vh;height:var(--seen,100dvh);display:flex;flex-direction:column;background:var(--wine);overflow:hidden}
+main{padding-top:calc(8px + env(safe-area-inset-top));flex:1;min-height:0;display:flex;flex-direction:column}
+.scroll{overscroll-behavior:contain;flex:1;min-height:0;margin:0 8px;overflow-y:auto;overflow-x:hidden;padding:18px 14px;scrollbar-width:none;background:var(--ivory);border:3px solid var(--gold);border-radius:14px;box-shadow:inset 0 0 0 3px var(--ivory),inset 0 0 0 4px var(--gold)}
 h1,h2{font-family:'Lora',Georgia,serif;font-weight:600;margin:0 0 10px;text-wrap:balance;text-align:center;color:#7c0f16}
 h1{font-size:27px;line-height:1.3}
 h2{font-size:20px;line-height:1.45}
 p{margin:0 0 10px;color:var(--muted)}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:48px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:48px;touch-action:manipulation}
 button:disabled{cursor:default}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
 .ghost{color:var(--gold-ink);font-weight:600;padding:0 6px}
 .between,.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .between p{margin:0}
 .top{flex:none;padding:0 18px;color:var(--ivory)}
-.top .ghost,.dock .ghost{color:var(--gold-light)}
+.back{display:flex;align-items:center;gap:4px;min-height:44px;margin:4px 0;padding:0 16px 0 10px;border-radius:999px;background:var(--wine-deep);border:1px solid var(--gold);color:var(--gold-light);font-weight:600}
+.dock .ghost{color:var(--gold-light)}
 .item{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:12px 14px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px}
 .item small{display:block;font-size:13px;color:var(--muted)}
 .item i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#f3e2bb;font-style:normal;font-weight:600}
@@ -32,6 +32,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
 .answer.wrong i{background:#fff;color:var(--bad)}
 .answer.dim{opacity:.6}
 .levels{display:flex;background:#f3e2bb;border-radius:999px;padding:4px}
+.levels+.levels{margin-top:8px}
 .levels button,nav button{flex:1;position:relative}
 .levels button[aria-pressed=true]{color:var(--gold-light);font-weight:600}
 .levels b{position:absolute;inset:0;border-radius:999px;background:#7c0f16}
@@ -49,6 +50,12 @@ nav button[aria-current]{color:var(--gold-light);font-weight:600}
 .primary:disabled{opacity:.55}
 .word{min-height:52px;border-radius:14px;background:var(--card);border:1px solid var(--gold);font-size:18px}
 .word.wrong{background:#fbe0e0;border-color:var(--bad);color:var(--bad)}
+.type input{-webkit-appearance:none;appearance:none;flex:1;min-width:0;min-height:54px;padding:0 16px;border-radius:14px;background:var(--card);border:2px solid var(--gold);color:var(--ink);font:600 20px 'Lora',Georgia,serif}
+.type input:focus-visible{outline:3px solid var(--gold-light);outline-offset:1px}
+.type input[aria-invalid=true]{border-color:var(--bad);background:#fbe0e0}
+.type .primary{width:auto;padding:0 20px}
+.keyboard .app{position:fixed;inset:0 0 auto;height:var(--seen);margin-top:0;transform:translateY(var(--shift,0px))}
+.keyboard .cloze .dock{padding-bottom:10px}
 .prayer{font:600 19px/2.1 'Lora',Georgia,serif}
 .prayer p{color:var(--ink);margin:0 0 10px}
 .prayer .sub{color:#7c0f16;text-align:center}
@@ -70,5 +77,5 @@ nav button[aria-current]{color:var(--gold-light);font-weight:600}
 .petals i{position:absolute;top:-20px;width:11px;height:15px;border-radius:80% 0 80% 0;background:#f4cf76;animation:fall linear infinite}
 @keyframes fall{to{transform:translate(50px,105dvh) rotate(520deg)}}
 
-@media (min-width:520px){.app{height:min(900px,calc(100dvh - 32px));margin-top:16px;border-radius:32px}header{height:201px}.quiz header,.cloze header{height:100px}.petals i{animation-duration:9s!important}}
+@media (min-width:520px){.app{height:min(900px,calc(var(--seen,100dvh) - 32px));margin-top:16px;border-radius:32px}.petals i{animation-duration:9s!important}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.petals{display:none}}

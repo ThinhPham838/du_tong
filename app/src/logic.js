@@ -56,6 +56,16 @@ export function makeCloze(lines, ratio) {
 
 export const vocab = (lines) => lines.filter((l) => l !== l.toUpperCase()).join(' ').match(WORD) || [];
 
+// The tone mark moves to the end, so "hoà" and "hòa" are the same word.
+const plain = (s) => s.trim().toLowerCase().normalize('NFD').replace(/^(.*?)([\u0300\u0301\u0303\u0309\u0323])(.*)$/, '$1$3$2');
+const bare = (s) => plain(s).replace(/\p{M}/gu, '').replace(/đ/g, 'd');
+
+// 'marks' = right letters, wrong or missing diacritics
+export function checkTyped(typed, word) {
+  if (plain(typed) === plain(word)) return 'right';
+  return bare(typed) === bare(word) ? 'marks' : 'wrong';
+}
+
 // 4 choices: the answer and 3 other words, same prayer first, cased like the answer.
 export function choices(word, near, far) {
   const up = word[0] !== word[0].toLowerCase();

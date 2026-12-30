@@ -7,7 +7,7 @@ import '@fontsource/lora/600.css';
 import '@fontsource/great-vibes/400.css';
 import './style.css';
 import DATA from './data.json';
-import { LEVELS, choices, makeCloze, options, remember, roundOrder, vocab } from './logic.js';
+import { LEVELS, checkTyped, choices, makeCloze, options, remember, roundOrder, vocab } from './logic.js';
 
 // kept in this browser only; storage may be blocked, then the app just forgets
 const KEY = 'giaoly-cau-hay-sai';
@@ -44,13 +44,29 @@ function Cover({ onOpen }) {
 function Top({ onExit, note }) {
   return (
     <div className="top">
-      <button className="ghost" onClick={onExit}>Thoát</button>
+      <button className="back" onClick={onExit}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        Quay về
+      </button>
       <span>{note}</span>
     </div>
   );
 }
 
-function Home({ tab, setTab, picked, setPicked, level, setLevel, weak, forget, startQuiz, startCloze }) {
+function Segments({ id, label, options, value, onChange }) {
+  return (
+    <motion.div variants={rise} className="levels" role="group" aria-label={label}>
+      {options.map(([k, text]) => (
+        <button key={k} aria-pressed={value === k} onClick={() => onChange(k)}>
+          {value === k && <motion.b layoutId={id} />}
+          <span>{text}</span>
+        </button>
+      ))}
+    </motion.div>
+  );
+}
+
+function Home({ tab, setTab, picked, setPicked, level, setLevel, mode, setMode, weak, forget, startQuiz, startCloze }) {
   const weakCount = DATA.questions.filter((q) => weak[q.n]).length;
   const count = DATA.questions.filter((q) => picked.has(q.lesson)).length;
   const all = picked.size === DATA.lessons.length;
@@ -83,14 +99,8 @@ function Home({ tab, setTab, picked, setPicked, level, setLevel, weak, forget, s
             </>
           ) : (
             <>
-              <motion.div variants={rise} className="levels" role="group" aria-label="Mức ẩn chữ">
-                {Object.keys(LEVELS).map((k) => (
-                  <button key={k} aria-pressed={level === k} onClick={() => setLevel(k)}>
-                    {level === k && <motion.b layoutId="level" />}
-                    <span>{k} {LEVELS[k] * 100}%</span>
-                  </button>
-                ))}
-              </motion.div>
+              <Segments id="level" label="Mức ẩn chữ" options={Object.keys(LEVELS).map((k) => [k, `${k} ${LEVELS[k] * 100}%`])} value={level} onChange={setLevel} />
+              <Segments id="mode" label="Cách điền" options={[['pick', 'Chọn chữ'], ['type', 'Tự gõ']]} value={mode} onChange={setMode} />
               {DATA.prayers.map((p) => (
                 <motion.button {...press} variants={rise} key={p.title} className="item" onClick={() => startCloze(p)}>
                   <span>{p.title}<small>{vocab(p.lines).length} chữ</small></span>
@@ -179,7 +189,66 @@ function Quiz({ lessons, review, weak, mark, onExit, again, report }) {
   );
 }
 
-function Cloze({ prayer, level, onExit, again, report }) {
+// iOS Safari lays the keyboard over the page and slides the page up: pin the app to the part still visible.
+function useKeyboardFit(on, after) {
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!on || !vv) return;
+    const root = document.documentElement;
+    const fit = (e) => {
+      if (vv.scale > 1.01) return; // pinch zoom, not a keyboard
+      root.classList.toggle('keyboard', root.clientHeight - vv.height > 120);
+      root.style.setProperty('--seen', `${vv.height}px`);
+      root.style.setProperty('--shift', `${vv.offsetTop}px`);
+      if (e.type === 'resize') after();
+    };
+    vv.addEventListener('resize', fit);
+    vv.addEventListener('scroll', fit);
+    return () => {
+      vv.removeEventListener('resize', fit);
+      vv.removeEventListener('scroll', fit);
+      root.classList.remove('keyboard');
+      root.style.removeProperty('--seen');
+      root.style.removeProperty('--shift');
+    };
+  }, [on]);
+}
+
+function TypeBox({ n, word, onRight, onMiss, onReveal }) {
+  const [text, setText] = useState('');
+  const [note, setNote] = useState('');
+  const box = useRef(null);
+  const hold = (e) => e.preventDefault(); // a tap on a button must not close the keyboard
+  const next = (done) => { setText(''); setNote(''); done(); box.current.focus(); };
+
+  const check = (typed) => {
+    if (!typed.trim()) return setText('');
+    const result = checkTyped(typed, word);
+    if (result === 'right') return next(onRight);
+    setText(typed.trim());
+    box.current.focus();
+    if (result === 'marks') return setNote('Gần đúng, xem lại dấu.');
+    setNote('Chưa đúng, gõ lại.');
+    onMiss();
+    requestAnimationFrame(() => box.current?.select());
+  };
+
+  return (
+    <form className="type full" onSubmit={(e) => { e.preventDefault(); check(text); }}>
+      <div className="between">
+        <p role="status">{note || `Gõ chữ cho chỗ ${n}`}</p>
+        <button type="button" className="ghost" onMouseDown={hold} onClick={() => next(onReveal)}>Xem chữ này</button>
+      </div>
+      <div className="between">
+        <input ref={box} autoFocus value={text} aria-label={`Chữ cho chỗ ${n}`} aria-invalid={!!note} autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} enterKeyHint="next"
+          onChange={(e) => (/\s$/.test(e.target.value) ? check(e.target.value) : setText(e.target.value))} />
+        <motion.button {...press} className="primary" onMouseDown={hold}>Kiểm tra</motion.button>
+      </div>
+    </form>
+  );
+}
+
+function Cloze({ prayer, level, typing, onExit, again, report }) {
   const model = useMemo(() => makeCloze(prayer.lines, LEVELS[level]), []);
   const blanks = useMemo(() => model.flatMap((l) => l.parts).filter((p) => p.blank), [model]);
   const [at, setAt] = useState(0);
@@ -191,15 +260,19 @@ function Cloze({ prayer, level, onExit, again, report }) {
   // braces: newer Chrome returns a promise here, which React would call as a cleanup
   useEffect(() => { current.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, [at]);
 
-  const choose = (w) => {
-    if (wrong.includes(w)) return;
-    const ok = w === blanks[at].word;
-    if (!ok) { setErrors(errors + 1); setWrong([...wrong, w]); return; }
+  const advance = () => {
     setAt(at + 1);
     setWrong([]);
     report((at + 1) / blanks.length);
   };
+  const choose = (w) => {
+    if (wrong.includes(w)) return;
+    if (w === blanks[at].word) return advance();
+    setErrors(errors + 1);
+    setWrong([...wrong, w]);
+  };
   const end = at >= blanks.length;
+  useKeyboardFit(typing, () => current.current?.scrollIntoView({ block: 'center' }));
 
   return (
     <>
@@ -220,12 +293,14 @@ function Cloze({ prayer, level, onExit, again, report }) {
         </div>
       </div>
       <div className="dock grid">
-        <p role="status">{end ? (errors ? `Xong, sai ${errors} lần.` : 'Thuộc rồi, không sai lần nào.') : wrong.length ? 'Chưa đúng, chọn lại.' : `Chọn chữ cho chỗ ${at + 1}`}</p>
+        {(end || !typing) && <p role="status">{end ? (errors ? `Xong, sai ${errors} lần.` : 'Thuộc rồi, không sai lần nào.') : wrong.length ? 'Chưa đúng, chọn lại.' : `Chọn chữ cho chỗ ${at + 1}`}</p>}
         {end ? (
           <>
             <motion.button {...press} className="primary full" onClick={again}>Làm lại, ẩn chỗ khác</motion.button>
             <button className="ghost full" onClick={onExit}>Về trang chính</button>
           </>
+        ) : typing ? (
+          <TypeBox n={at + 1} word={blanks[at].word} onRight={advance} onMiss={() => setErrors(errors + 1)} onReveal={() => { setErrors(errors + 1); advance(); }} />
         ) : opts.map((w, i) => (
           <motion.button key={`${at}-${w}`} {...press} className={wrong.includes(w) ? 'word wrong' : 'word'} onClick={() => choose(w)}
             initial={{ opacity: 0, y: 14 }} animate={wrong.includes(w) ? { opacity: 1, y: 0, x: [0, -8, 7, -4, 0] } : { opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}>
@@ -257,6 +332,7 @@ function App() {
   const [tab, setTab] = useState('quiz');
   const [picked, setPicked] = useState(() => new Set(DATA.lessons.map((l) => l.n)));
   const [level, setLevel] = useState('Vừa');
+  const [mode, setMode] = useState('pick');
   const [weak, setWeak] = useState(load);
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(weak)); } catch { /* storage blocked */ } }, [weak]);
   const [view, setView] = useState({ name: 'home', round: 0 });
@@ -276,12 +352,11 @@ function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className={`app ${view.name}${share === 1 && view.name !== 'home' ? ' won' : ''}`}>
-        <header />
         <motion.main inert={!opened} key={view.round} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
-          {view.name === 'home' && <Home {...{ tab, setTab, picked, setPicked, level, setLevel }} weak={weak} forget={() => setWeak({})} startQuiz={(review) => go('quiz', null, review)} startCloze={(p) => go('cloze', p)} />}
+          {view.name === 'home' && <Home {...{ tab, setTab, picked, setPicked, level, setLevel, mode, setMode }} weak={weak} forget={() => setWeak({})} startQuiz={(review) => go('quiz', null, review)} startCloze={(p) => go('cloze', p)} />}
           {view.name === 'quiz' && <Quiz lessons={picked} review={view.review} weak={weak} mark={(n, ok) => setWeak((w) => remember(w, n, ok))} onExit={home} report={report}
             again={() => (view.review && !Object.keys(weak).length ? home() : go('quiz', null, view.review))} />}
-          {view.name === 'cloze' && <Cloze prayer={view.prayer} level={level} onExit={home} again={() => go('cloze', view.prayer)} report={report} />}
+          {view.name === 'cloze' && <Cloze prayer={view.prayer} level={level} typing={mode === 'type'} onExit={home} again={() => go('cloze', view.prayer)} report={report} />}
         </motion.main>
         <AnimatePresence>{!opened && <Cover key="cover" onOpen={() => setOpened(true)} />}</AnimatePresence>
         {share === 1 && view.name !== 'home' && <Petals />}
