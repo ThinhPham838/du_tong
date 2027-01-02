@@ -5,8 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Học thuộc Giáo lý và Kinh</title>
 <meta name="claude:search" content="App học thuộc giáo lý và kinh Công giáo bằng tiếng Việt. Làm trắc nghiệm theo bài, hoặc điền chữ bị ẩn ngẫu nhiên trong các kinh.">
-<meta name="theme-color" content="#f3eee6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1b1713" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3eee6">
+<script>
+// runs before the first paint, so the page never flashes the other theme
+(() => {
+  const KEY = 'giaoly-nen', phone = matchMedia('(prefers-color-scheme: dark)'), root = document.documentElement;
+  const system = () => (phone.matches ? 'dark' : 'light');
+  let chosen = null;
+  try { chosen = localStorage.getItem(KEY); } catch { /* storage blocked */ }
+  const paint = () => {
+    root.dataset.theme = chosen || system();
+    document.querySelector('meta[name=theme-color]').content = root.dataset.theme === 'dark' ? '#1b1713' : '#f3eee6';
+  };
+  // choosing what the phone already shows goes back to following the phone
+  window.flipTheme = () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    chosen = next === system() ? null : next;
+    try { chosen ? localStorage.setItem(KEY, chosen) : localStorage.removeItem(KEY); } catch { /* storage blocked */ }
+    paint();
+  };
+  phone.addEventListener('change', paint);
+  paint();
+})();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 </head>

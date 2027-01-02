@@ -44,7 +44,14 @@ function Home({ tab, setTab, picked, setPicked, level, setLevel, mode, setMode, 
     <>
       <div className="scroll" key={tab}>
         <div className="in">
-          <h1>{tab === 'quiz' ? 'Học thuộc giáo lý' : 'Học thuộc kinh'}</h1>
+          <div className="between head">
+            <h1>{tab === 'quiz' ? 'Học thuộc giáo lý' : 'Học thuộc kinh'}</h1>
+            {/* both labels are here, style.css shows the one for the current theme */}
+            <button className="theme" onClick={() => window.flipTheme()}>
+              <span className="to-dark"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>Nền tối</span>
+              <span className="to-light"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>Nền sáng</span>
+            </button>
+          </div>
           {tab === 'quiz' ? (
             <>
               {weakCount > 0 && (
