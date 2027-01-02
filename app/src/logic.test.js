@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { checkTyped, vocab } from './logic.js';
+import { checkTyped, phrases, vocab } from './logic.js';
 
 const DATA = JSON.parse(readFileSync(new URL('./data.json', import.meta.url), 'utf8'));
 
@@ -18,6 +18,16 @@ test('checkTyped', () => {
     ['đất', 'trời', 'wrong'],
     ['', 'trời', 'wrong'],
   ]) assert.equal(checkTyped(typed, word), want, `${typed} / ${word}`);
+});
+
+test('phrases keep every word and rest longer after a full stop', () => {
+  const { lines } = DATA.prayers.find((p) => p.title === 'Kinh Lạy Cha');
+  const got = phrases(lines);
+  assert.equal(got.map((p) => p.text).join(' '), lines.join(' '));
+  assert.equal(got.length, 8);
+  assert.equal(got[0].text, 'Lạy Cha chúng con ở trên trời,');
+  assert.ok(got[3].rest > got[0].rest);
+  assert.deepEqual(phrases(['không dấu câu']).map((p) => p.text), ['không dấu câu']);
 });
 
 test('two different words of the prayers never count as the same', () => {

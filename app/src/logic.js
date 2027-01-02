@@ -66,6 +66,11 @@ export function checkTyped(typed, word) {
   return bare(typed) === bare(word) ? 'marks' : 'wrong';
 }
 
+// read aloud one phrase at a time; `rest` is the silence after it, in ms
+export const phrases = (lines) => lines.flatMap((line) => line.match(/[^,;:.]+[,;:.]*/g) || [])
+  .map((s) => s.trim()).filter(Boolean)
+  .map((text) => ({ text, rest: /[,;:]$/.test(text) ? 450 : 1000 }));
+
 // 4 choices: the answer and 3 other words, same prayer first, cased like the answer.
 export function choices(word, near, far) {
   const up = word[0] !== word[0].toLowerCase();
